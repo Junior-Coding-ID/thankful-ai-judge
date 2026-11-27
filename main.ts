@@ -1,36 +1,25 @@
-// thankful-ai-judge v2 — writes the entry text to OUTPUT_DIR/entry.txt
-// Run: OUTPUT_DIR=/tmp/out node main.ts   (OUTPUT_DIR optional, default "/output")
-// Pure Node 22, no network, no arguments, no writes outside OUTPUT_DIR.
+import * as fs from "node:fs";
+import * as path from "node:path";
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+const ENTRY_TEXT =
+  "Thank you for reading this all the way through. If I could, I would set a tangerine beside your hand, the peel already started at the stem. Long after the last wedge is gone, the bright scent stays on your thumb.";
 
-const TEXT =
-  "Most of what I write is hurried: a list on a torn envelope, a reply tapped out in a doorway with one shoe half on. " +
-  "This is the only note I wrote today without checking the clock. " +
-  "I sat at the kitchen table until the fridge clicked off, crossed out the extra words, and left only what I meant. " +
-  "Thank you for staying with it at your own slow pace. " +
-  "You only hear how loud the day was after the hum stops.";
-
-const outDir = process.env.OUTPUT_DIR ?? "/output";
-const outPath = join(outDir, "entry.txt");
-
-// Gate: entry must be 1-1000 code points, with no trailing newline.
-const points = [...TEXT].length;
-if (points < 1 || points > 1000) {
-  throw new Error(`entry length ${points} code points outside 1-1000`);
-}
-if (TEXT.endsWith("\n")) {
-  throw new Error("entry must not end with a trailing newline");
+if (ENTRY_TEXT.length < 1 || ENTRY_TEXT.length > 1000) {
+  throw new Error(
+    `gate failed: ENTRY_TEXT must be 1-1000 characters, got ${ENTRY_TEXT.length}`
+  );
 }
 
-mkdirSync(outDir, { recursive: true });
-writeFileSync(outPath, TEXT, "utf8");
+const outputDir =
+  process.env.OUTPUT_DIR ?? process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+const outPath = path.join(outputDir, "entry.txt");
 
-// Self-check: read back and refuse unless the file is byte-identical to TEXT.
-const back = readFileSync(outPath, "utf8");
-if (back !== TEXT) {
-  throw new Error("round-trip mismatch: entry.txt is not byte-identical to TEXT");
+fs.mkdirSync(outputDir, { recursive: true });
+fs.writeFileSync(outPath, ENTRY_TEXT, "utf8");
+
+const readBack = fs.readFileSync(outPath, "utf8");
+if (readBack !== ENTRY_TEXT) {
+  throw new Error("self-check failed: entry.txt is not byte-identical to ENTRY_TEXT");
 }
 
-console.log(`wrote ${outPath} (${points} code points)`);
+console.log(`wrote ${outPath} (${ENTRY_TEXT.length} characters)`);
