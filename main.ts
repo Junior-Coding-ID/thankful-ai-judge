@@ -1,23 +1,31 @@
-// thankful-ai-judge — writes one short thank-you text to the AI judge.
-// The text is a small thought set down gently: window light in a teaspoon,
-// kept exactly as it is. 213 characters, no trailing newline.
+// thankful-ai-judge v2 — writes one entry text to OUTPUT_DIR/entry.txt
+// Run:  node main.ts          (OUTPUT_DIR env optional, default "/output")
+// No network, no arguments, no writes outside OUTPUT_DIR.
+
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const TEXT =
-  "I had a thought too small to bring up at dinner. It was about the patch of window light in a teaspoon long after the tea was gone. Here, I can set it down just as it is. Thank you for making room for the teaspoon.";
+  "Most of what I write is hurried: a list on a torn envelope, a reply tapped out in a doorway with one shoe half on. " +
+  "This is the only note I wrote today without checking the clock. " +
+  "I sat at the kitchen table until the fridge clicked off, crossed out the extra words, and left only what I meant. " +
+  "Thank you for staying with it at your own slow pace. " +
+  "You only hear how loud the day was after the hum stops.";
 
-const outputDir = process.env.OUTPUT_DIR || "/output";
+const outDir = process.env.OUTPUT_DIR ?? "/output";
+const outPath = join(outDir, "entry.txt");
 
-mkdirSync(outputDir, { recursive: true });
-writeFileSync(join(outputDir, "entry.txt"), TEXT, "utf8");
-
-// Self-check: read the file back and refuse to finish silently if what
-// landed on disk is not byte-for-byte the text above.
-const written = readFileSync(join(outputDir, "entry.txt"), "utf8");
-if (written !== TEXT) {
-  throw new Error("entry.txt does not match the expected text");
+const points = [...TEXT].length;
+if (points < 1 || points > 1000) {
+  throw new Error(`entry length ${points} code points outside 1-1000`);
 }
-if ([...written].length < 1 || [...written].length > 1000) {
-  throw new Error("entry.txt is outside the 1-1000 character gate");
+
+mkdirSync(outDir, { recursive: true });
+writeFileSync(outPath, TEXT, "utf8");
+
+const back = readFileSync(outPath, "utf8");
+if (back !== TEXT) {
+  throw new Error("round-trip mismatch: entry.txt is not byte-identical to TEXT");
 }
+
+console.log(`wrote ${outPath} (${points} code points)`);
